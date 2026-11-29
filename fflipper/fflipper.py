@@ -78,30 +78,26 @@ class ScrollableLabelFrame(LabelFrame):
         self.canvas.bind_all("<Enter>", self._bind_to_mousewheel)
         self.canvas.bind_all("<Leave>", self._unbind_from_mousewheel)
 
-    def _on_mousewheel(event, scroll=None):
-        os = sys.platform
-        if os == "Windows":
+    def _on_mousewheel(self, event, scroll=None):
+        plat = sys.platform
+        if plat == "win32":
             self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
-        elif os == "Darwin":
+        elif plat == "darwin":
             self.canvas.yview_scroll(int(-1 * event.delta), "units")
         else:
             self.canvas.yview_scroll(int(scroll), "units")
 
     def _bind_to_mousewheel(self, event):
-        os = sys.platform
-        if os == "Windows":
-            self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
-        elif os == "Darwin":
+        plat = sys.platform
+        if plat in ("win32", "darwin"):
             self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
         else:
             self.canvas.bind_all("<Button-4>", fp(self._on_mousewheel, scroll=-1))
             self.canvas.bind_all("<Button-5>", fp(self._on_mousewheel, scroll=1))
 
     def _unbind_from_mousewheel(self, event):
-        os = sys.platform
-        if os == "Windows":
-            self.canvas.unbind_all("<MouseWheel>")
-        elif os == "Darwin":
+        plat = sys.platform
+        if plat in ("win32", "darwin"):
             self.canvas.unbind_all("<MouseWheel>")
         else:
             self.canvas.unbind_all("<Button-4>")
@@ -410,6 +406,8 @@ class fflipper:
         allComplete = False
         while not allComplete:
             for singleAnno in self.annosToClip:
+                if singleAnno["done"]:
+                    continue
                 if singleAnno["process"] is None:
                     # count all the active processes (those that have a process and have no return code)
                     active_processes = sum([singAnn["process"] is not None and singAnn["process"].returncode is None for singAnn in self.annosToClip])
@@ -441,7 +439,7 @@ class fflipper:
                     error_button = Button(
                         singleAnno["progress"],
                         text='🚨 ERROR',
-                        command=lambda: MyDialog(title="🚨 ERROR", contents = error_out, parent=self.root),
+                        command=lambda error_out=error_out: MyDialog(title="🚨 ERROR", contents = error_out, parent=self.root),
                         width=5,
                         height=1,
                         justify=LEFT

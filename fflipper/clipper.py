@@ -1,4 +1,4 @@
-import sys, re, os, time, subprocess, errno, platform
+import sys, re, os, time, subprocess, errno, platform, shlex
 from pathlib import Path
 from datetime import datetime  # both datetime imports needed?
 from datetime import timedelta  # both datetime imports needed?
@@ -75,7 +75,9 @@ class clipper:
                     platform_dir = "macos_x86"
                 else:
                     platform_dir = "macos_arm"
-            path_to_ffmpeg = Path(str(path_to_ffmpeg).replace("bin", f"bin/{platform_dir}"))
+                path_to_ffmpeg = Path(str(path_to_ffmpeg).replace("bin", f"bin/{platform_dir}"))
+            else:
+                path_to_ffmpeg = "ffmpeg"
 
         cmd = [path_to_ffmpeg]
 
@@ -104,7 +106,10 @@ class clipper:
         if self.videoCodec != "":
             opts.extend(["-vcodec", self.videoCodec])
 
-        if self.otherOptions != [""]:
+        if isinstance(self.otherOptions, str):
+            if self.otherOptions.strip():
+                opts.extend(shlex.split(self.otherOptions))
+        elif self.otherOptions and self.otherOptions != [""]:
             opts.extend(self.otherOptions)
 
         opts.extend(["-y", self.outFile])
